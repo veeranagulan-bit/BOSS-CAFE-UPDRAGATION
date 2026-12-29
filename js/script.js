@@ -447,9 +447,53 @@ const MENU_DATA = [
     
 ];
 
-// STATE MANAGEMENT
-let cart = [];
-let favorites = [];
+// Merge the 7 signature collections into MENU_DATA without duplicating existing titles
+(() => {
+    if (!window.BOSS_COLLECTIONS) return;
+    const catMap = {
+        cake: "cakes",
+        chocolate: "chocolate",
+        pie: "pies",
+        milkshake: "milkshakes",
+        brownie: "brownies",
+        pasta: "pasta",
+        burger: "burgers"
+    };
+    const existingNames = new Set(MENU_DATA.map(m => m.name.toLowerCase()));
+    Object.values(window.BOSS_COLLECTIONS).forEach(col => {
+        const mappedCat = catMap[col.id] || col.id;
+        col.items.forEach(item => {
+            if (existingNames.has(item.name.toLowerCase())) return;
+            existingNames.add(item.name.toLowerCase());
+            MENU_DATA.push({
+                id: item.id,
+                name: item.name,
+                category: mappedCat,
+                price: item.price,
+                description: item.description,
+                image: item.image,
+                veg: item.veg !== false,
+                popular: !!item.popular
+            });
+        });
+    });
+})();
+
+// STATE MANAGEMENT (with localStorage persistence)
+const CART_STORAGE_KEY = 'boss_cafe_cart_v1';
+const FAV_STORAGE_KEY = 'boss_cafe_favs_v1';
+let cart = (() => {
+    try {
+        const saved = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
+        return Array.isArray(saved) ? saved : [];
+    } catch (_) { return []; }
+})();
+let favorites = (() => {
+    try {
+        const saved = JSON.parse(localStorage.getItem(FAV_STORAGE_KEY) || '[]');
+        return Array.isArray(saved) ? saved : [];
+    } catch (_) { return []; }
+})();
 let activeFilter = "all";
 let currentSort = "popular";
 let searchQuery = "";
@@ -502,47 +546,95 @@ const tableObjects = document.querySelectorAll(".table-object");
 const tableInfoBox = document.getElementById("table-info-box");
 
 // 2. CREATIVE WEBSITE PRELOADER FADE OUT
+// Scene One (Coffee Spiral Intro) owns the opening splash, so keep legacy preloader hidden immediately
 window.addEventListener("DOMContentLoaded", () => {
-    // Keep loading screen up briefly so users see heart steam and letter reveal
-    setTimeout(() => {
+    if (preloader) {
         preloader.style.opacity = "0";
         preloader.style.visibility = "hidden";
-    }, 2500);
+        preloader.style.display = "none";
+    }
 
     // Initial setup
     renderMenu();
-    initTestimonials();
+    updateCart();
+    updateFavoritesBadge();
     initCountdown();
 });
 
-// 3. STICKY NAVBAR ACTION ON SCROLL
-window.addEventListener("scroll", () => {
-    if (window.scrollY > 50) {
-        navbar.classList.add("scrolled");
-    } else {
-        navbar.classList.remove("scrolled");
-    }
+// 3. STICKY NAVBAR ACTION & ACTIVE LINK TRACKING ON SCROLL
+(() => {
+    const navItems = [...document.querySelectorAll(".nav-menu .nav-item")];
+    const trackedSections = navItems
+        .map(link => {
+            const href = link.getAttribute("href");
+            if (!href || !href.startsWith("#")) return null;
+            const target = document.querySelector(href);
+            return target ? { link, target } : null;
+        })
+        .filter(Boolean);
 
-    // Scroll reveal logic
-    triggerScrollReveals();
-});
+    const setActiveNav = (activeLink) => {
+        navItems.forEach(item => item.classList.toggle("active", item === activeLink));
+    };
 
-// Trigger scroll entrance animations
-function triggerScrollReveals() {
-    const reveals = document.querySelectorAll(".scroll-reveal");
-    const windowHeight = window.innerHeight;
-
-    reveals.forEach(element => {
-        const elementTop = element.getBoundingClientRect().top;
-        const revealPoint = 120; //px before entering view
-
-        if (elementTop < windowHeight - revealPoint) {
-            element.classList.add("active");
-        }
+    navItems.forEach(link => {
+        link.addEventListener("click", () => setActiveNav(link));
     });
+
+    const updateActiveNavOnScroll = () => {
+        const probeY = window.scrollY + 140;
+        let current = null;
+        for (const entry of trackedSections) {
+            if (entry.target.hidden || entry.target.offsetParent === null) continue;
+            if (entry.target.offsetTop <= probeY) {
+                current = entry;
+            }
+        }
+        if (current) setActiveNav(current.link);
+    };
+
+    let scrollTicking = false;
+    const onScroll = () => {
+        if (scrollTicking) return;
+        scrollTicking = true;
+        requestAnimationFrame(() => {
+            navbar?.classList.toggle("scrolled", window.scrollY > 50);
+            updateActiveNavOnScroll();
+            scrollTicking = false;
+        });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    setTimeout(updateActiveNavOnScroll, 350);
+})();
+
+const pendingReveals = () => [...document.querySelectorAll(".scroll-reveal:not(.active)")];
+let revealObserver = null;
+
+function observeScrollReveals() {
+    const items = pendingReveals();
+    if (!items.length) return;
+    if ("IntersectionObserver" in window) {
+        if (!revealObserver) {
+            revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("active");
+                        revealObserver.unobserve(entry.target);
+                    }
+                });
+            }, { rootMargin: "0px 0px -80px 0px", threshold: 0.01 });
+        }
+        items.forEach(el => revealObserver.observe(el));
+    } else {
+        items.forEach(el => el.classList.add("active"));
+    }
 }
-// Initial run for objects immediately visible on screen
-setTimeout(triggerScrollReveals, 2700);
+
+function triggerScrollReveals() {
+    observeScrollReveals();
+}
+setTimeout(triggerScrollReveals, 300);
+window.triggerBossReveals = triggerScrollReveals;
 
 // 4. HEADER SEARCH & HAMBURGER DRAWER ACTION
 // Mobile hamburger trigger
@@ -659,7 +751,7 @@ function renderMenu() {
 
         card.innerHTML = `
             <div class="item-img-container">
-                <img src="${item.image}" alt="${item.name}" loading="lazy">
+                <img src="${item.image}" alt="${item.name}" loading="lazy" onerror="this.onerror=null;this.src='image/peakcake.jpg';">
                 <div class="item-badge-container">
                     <div class="veg-badge ${item.veg ? '' : 'non-veg'}">
                         <span class="veg-dot"></span>
@@ -676,7 +768,7 @@ function renderMenu() {
                 </div>
                 <p class="item-desc">${item.description}</p>
                 <div class="item-footer-row">
-                    <span class="item-price">₹${item.price}</span>
+                    <span class="item-price" title="Editable sample price">₹${item.price}</span>
                     <button class="btn btn-add-cart" data-id="${item.id}">Add to Cart</button>
                 </div>
             </div>
@@ -724,6 +816,7 @@ function toggleFavorite(id, btnElement) {
 
 function updateFavoritesBadge() {
     favBadge.textContent = favorites.length;
+    try { localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(favorites)); } catch (_) {}
 }
 
 function triggerBadgeAnimation(badge) {
@@ -775,6 +868,33 @@ function addToCart(id) {
     openCart();
 }
 
+// Unified helper so the 7 3D Food Collections add items into the same BOSS CAFE cart
+function addExternalItem(item) {
+    if (!item || !item.id) return;
+    const existing = cart.find(c => c.id === item.id);
+    if (existing) {
+        existing.quantity++;
+    } else {
+        cart.push({
+            id: item.id,
+            name: item.name,
+            price: Number(item.price) || 0,
+            image: item.image || "image/peakcake.jpg",
+            quantity: 1
+        });
+    }
+    updateCart();
+    triggerBadgeAnimation(cartBadge);
+    openCart();
+}
+
+window.BossCafeCart = {
+    addExternalItem,
+    openCart,
+    closeCart,
+    getCart: () => cart.slice()
+};
+
 // Add special combos to cart
 document.querySelectorAll(".add-combo-to-cart").forEach(btn => {
     btn.addEventListener("click", (e) => {
@@ -787,7 +907,7 @@ document.querySelectorAll(".add-combo-to-cart").forEach(btn => {
         if (comboId === "combo-1") {
             comboItem.name = "Coffee & Cake Combo Offer";
             comboItem.price = 315;
-            comboItem.image = "https://images.unsplash.com/photo-1570968915860-54d5c301fc9f?q=80&w=600&auto=format&fit=crop";
+            comboItem.image = "https://images.unsplash.com/photo-1534778101976-62847782c213?q=80&w=600&auto=format&fit=crop";
         } else if (comboId === "combo-2") {
             comboItem.name = "Evening Chai Combo Offer";
             comboItem.price = 238;
@@ -845,6 +965,7 @@ document.querySelectorAll(".add-package-btn").forEach(btn => {
 
 // Update cart calculations and redrawing elements
 function updateCart() {
+    try { localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart)); } catch (_) {}
     // Redraw list
     renderCartItems();
 
@@ -953,27 +1074,173 @@ function removeCartItem(id) {
     updateCart();
 }
 
-// Proceed to order alert
-proceedOrderBtn.addEventListener("click", () => {
-    alert("❤️ Thank you for choosing BOSS CAFÉ! In a live setup, this will redirect to our payment gateway. Your hot food is currently being queued!");
-    cart = [];
-    updateCart();
+// Proceed to Checkout Review Modal (does not fake payment success)
+const checkoutModal = document.getElementById("checkout-modal");
+const checkoutCloseBtn = document.getElementById("checkout-close-btn");
+const checkoutItemsList = document.getElementById("checkout-items-list");
+const checkoutSubtotalEl = document.getElementById("checkout-subtotal");
+const checkoutTaxEl = document.getElementById("checkout-tax");
+const checkoutTotalEl = document.getElementById("checkout-total");
+const checkoutForm = document.getElementById("checkout-form");
+const checkoutSlipResult = document.getElementById("checkout-slip-result");
+
+function openCheckoutModal() {
+    if (!checkoutModal || cart.length === 0) return;
     closeCart();
+    let subtotal = 0;
+    checkoutItemsList.innerHTML = "";
+    cart.forEach(item => {
+        const lineTotal = item.price * item.quantity;
+        subtotal += lineTotal;
+        const row = document.createElement("div");
+        row.className = "checkout-item-line";
+        row.innerHTML = `<span>${item.name} × ${item.quantity}</span><strong>₹${lineTotal}</strong>`;
+        checkoutItemsList.appendChild(row);
+    });
+    const tax = Math.round(subtotal * 0.1);
+    const total = subtotal + tax;
+    checkoutSubtotalEl.textContent = `₹${subtotal}`;
+    checkoutTaxEl.textContent = `₹${tax}`;
+    checkoutTotalEl.textContent = `₹${total}`;
+    if (checkoutSlipResult) checkoutSlipResult.hidden = true;
+    if (checkoutForm) checkoutForm.hidden = false;
+    checkoutModal.classList.add("active");
+}
+
+function closeCheckoutModal() {
+    if (checkoutModal) checkoutModal.classList.remove("active");
+}
+
+proceedOrderBtn.addEventListener("click", openCheckoutModal);
+checkoutCloseBtn?.addEventListener("click", closeCheckoutModal);
+checkoutModal?.addEventListener("click", (e) => {
+    if (e.target === checkoutModal) closeCheckoutModal();
 });
 
-// 9. TABLE EXPERIENCE INTERACTIVE ACTIONS
-tableObjects.forEach(obj => {
-    obj.addEventListener("mouseover", () => {
-        const tip = obj.getAttribute("data-tip");
-        tableInfoBox.textContent = tip;
-        tableInfoBox.classList.add("highlight");
-    });
+checkoutForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const guestName = document.getElementById("chk-name")?.value.trim() || "Guest";
+    const mode = document.getElementById("chk-mode")?.value || "Dine-In";
+    const refCode = "BOSS-" + String(Math.floor(100000 + Math.random() * 900000));
+    checkoutForm.hidden = true;
+    if (checkoutSlipResult) {
+        checkoutSlipResult.hidden = false;
+        checkoutSlipResult.innerHTML = `
+            <div class="checkout-notice">
+                <strong>Order Request Recorded (${refCode})</strong><br>
+                Thank you, ${guestName}! Your ${mode} order summary is saved locally for counter confirmation.
+                <br><em>Note: Online payment processing is not connected in this preview; pay directly at the BOSS CAFÉ counter.</em>
+            </div>
+            <button type="button" class="btn btn-primary btn-block" id="chk-done-btn">Done & Clear Sample Cart</button>
+        `;
+        document.getElementById("chk-done-btn")?.addEventListener("click", () => {
+            cart = [];
+            updateCart();
+            closeCheckoutModal();
+        });
+    }
+});
 
-    obj.addEventListener("mouseout", () => {
-        tableInfoBox.textContent = "Hover over any item on the table to explore!";
-        tableInfoBox.classList.remove("highlight");
+// Favorites Modal
+const favModal = document.getElementById("favorites-modal");
+const favCloseBtn = document.getElementById("fav-close-btn");
+const favListBox = document.getElementById("favorites-list");
+const favsTriggerBtn = document.getElementById("favs-trigger");
+
+function renderFavoritesModal() {
+    if (!favListBox) return;
+    if (favorites.length === 0) {
+        favListBox.innerHTML = `<p style="color:#bba996;">No favorites saved yet. Tap the heart icon on any menu item to save it here.</p>`;
+        return;
+    }
+    favListBox.innerHTML = "";
+    favorites.forEach(fid => {
+        const item = MENU_DATA.find(m => m.id === fid);
+        if (!item) return;
+        const row = document.createElement("div");
+        row.className = "fav-item-card";
+        row.innerHTML = `
+            <img src="${item.image}" alt="${item.name}">
+            <div class="fav-item-info">
+                <h5>${item.name}</h5>
+                <span>₹${item.price}</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" data-fav-add="${item.id}">Add</button>
+            <button type="button" class="boss-modal-close" data-fav-rm="${item.id}" aria-label="Remove">&times;</button>
+        `;
+        favListBox.appendChild(row);
+    });
+    favListBox.querySelectorAll("[data-fav-add]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            favModal?.classList.remove("active");
+            addToCart(btn.getAttribute("data-fav-add"));
+        });
+    });
+    favListBox.querySelectorAll("[data-fav-rm]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-fav-rm");
+            favorites = favorites.filter(x => x !== id);
+            updateFavoritesBadge();
+            renderMenu();
+            renderFavoritesModal();
+        });
+    });
+}
+
+favsTriggerBtn?.addEventListener("click", () => {
+    renderFavoritesModal();
+    favModal?.classList.add("active");
+});
+favCloseBtn?.addEventListener("click", () => favModal?.classList.remove("active"));
+favModal?.addEventListener("click", (e) => {
+    if (e.target === favModal) favModal.classList.remove("active");
+});
+
+// Newsletter & Social / Policy Modal handlers (no dead links)
+document.querySelector(".footer-sub-form")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = e.target.querySelector("input[type='email']");
+    const msg = document.getElementById("newsletter-feedback");
+    if (msg) {
+        msg.textContent = `Subscribed ${input?.value || ''} — Watch your inbox for weekend couple specials!`;
+        msg.hidden = false;
+    }
+    e.target.reset();
+});
+
+const infoModal = document.getElementById("info-modal");
+const infoTitle = document.getElementById("info-modal-title");
+const infoBody = document.getElementById("info-modal-body");
+const infoCloseBtn = document.getElementById("info-close-btn");
+
+document.querySelectorAll("[data-info-title]").forEach(link => {
+    link.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (infoTitle) infoTitle.textContent = link.getAttribute("data-info-title");
+        if (infoBody) infoBody.textContent = link.getAttribute("data-info-body");
+        infoModal?.classList.add("active");
     });
 });
+infoCloseBtn?.addEventListener("click", () => infoModal?.classList.remove("active"));
+infoModal?.addEventListener("click", (e) => {
+    if (e.target === infoModal) infoModal.classList.remove("active");
+});
+
+// 9. TABLE EXPERIENCE INTERACTIVE ACTIONS (guarded if removed)
+if (tableInfoBox && tableObjects.length) {
+    tableObjects.forEach(obj => {
+        obj.addEventListener("mouseover", () => {
+            const tip = obj.getAttribute("data-tip");
+            tableInfoBox.textContent = tip;
+            tableInfoBox.classList.add("highlight");
+        });
+
+        obj.addEventListener("mouseout", () => {
+            tableInfoBox.textContent = "Hover over any item on the table to explore!";
+            tableInfoBox.classList.remove("highlight");
+        });
+    });
+}
 
 // 10. MASONRY GALLERY LIGHTBOX ACTIONS
 const galleryItems = document.querySelectorAll(".gallery-item");
@@ -1091,9 +1358,10 @@ function initCountdown() {
     setInterval(updateTimer, 1000);
 }
 
-// 13. TESTIMONIAL CAROUSEL SLIDER LOGIC
+// 13. TESTIMONIAL CAROUSEL SLIDER LOGIC (guarded if removed from DOM)
 function initTestimonials() {
     const slides = document.querySelectorAll(".testimonial-slide");
+    if (!testimonialSlider || !sliderDotsContainer || !slides.length) return;
     sliderDotsContainer.innerHTML = "";
 
     // Generate dots

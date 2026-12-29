@@ -4,24 +4,24 @@
 
 /* GLOBAL VARIABLES & DESIGN SYSTEM */
 :root {
-    /* Primary Colors */
-    --color-coffee: #4A2C2A;
-    --color-espresso: #1E1312;
-    --color-cream: #FDFBF7;
-    --color-beige: #F5EBE0;
+    /* Primary Colors — International Cafe Luxury Theme */
+    --color-coffee: #3B231A;
+    --color-espresso: #140C09;
+    --color-cream: #F5EDE3;
+    --color-beige: #E8DBC9;
 
     /* Accent Colors */
-    --color-orange: #E76F51;
-    --color-yellow: #F4A261;
-    --color-red: #BC4749;
-    --color-sage: #A8C3A0;
+    --color-orange: #C88A4B;
+    --color-yellow: #D8A76A;
+    --color-red: #A43E3B;
+    --color-sage: #9EB596;
     --color-white: #ffffff;
-    --color-text-dark: #2b1f1d;
-    --color-text-light: #6c5a55;
+    --color-text-dark: #261812;
+    --color-text-light: #645047;
 
     /* Typography */
     --font-heading: 'Outfit', sans-serif;
-    --font-serif: 'Playfair Display', serif;
+    --font-serif: 'Fraunces', 'Playfair Display', serif;
     --font-body: 'Inter', sans-serif;
 
     /* Transitions & Shadows */

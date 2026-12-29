@@ -3,34 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="BOSS CAFÉ - Sip Bold. Love Deep. Create Memories. Experience the premium couple-themed cafe with modern Indian vibes, signature blends, and Instagrammable decor.">
-    <title>BOSS CAFÉ ☕ | Sip Bold. Love Deep. Create Memories.</title>
+    <meta name="description" content="BOSS CAFÉ - Every Craving Has A Story. Sip Bold. Love Deep. Create Memories. Experience 3D interactive culinary storytelling, artisan blends, desserts, and couple seating.">
+    <title>BOSS CAFÉ ☕ | Every Craving Has A Story.</title>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;0,9..144,800;1,9..144,600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800;900&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Custom CSS -->
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/experience.css">
+    <!-- Three.js Import Map (matches Coffee Spiral Three.js 0.170.0) -->
+    <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
-<body>
+<body class="cinema-locked">
 
-    <!-- CREATIVE LOADING ANIMATION -->
-    <div id="preloader">
+    <!-- LEGACY PRELOADER KEPT FOR COMPATIBILITY (HIDDEN WHEN COFFEE SPIRAL BOOTS) -->
+    <div id="preloader" style="display:none;opacity:0;visibility:hidden;">
         <div class="loader-content">
             <div class="loader-cup-container">
-                <!-- SVG Coffee Cup with Curling Smoke -->
                 <svg class="loader-cup" viewBox="0 0 100 100" width="80" height="80">
-                    <!-- Heart shaped steam/smoke lines -->
-                    <path class="steam steam-1" d="M35,30 C30,10 45,5 45,15 C45,25 35,35 50,45" fill="none" stroke="#E76F51" stroke-width="2.5" stroke-linecap="round" />
-                    <path class="steam steam-2" d="M50,30 C45,12 60,8 60,18 C60,28 50,38 65,48" fill="none" stroke="#F4A261" stroke-width="2.5" stroke-linecap="round" />
-                    <path class="steam steam-3" d="M65,30 C60,15 70,10 70,20 C70,30 65,40 75,50" fill="none" stroke="#BC4749" stroke-width="2" stroke-linecap="round" />
-                    <!-- Cup Body -->
-                    <path d="M25,50 L75,50 C75,70 65,80 50,80 C35,80 25,70 25,50 Z" fill="#4A2C2A" stroke="#1E1312" stroke-width="3" />
-                    <path d="M75,55 C82,55 85,60 85,65 C85,70 82,75 75,75" fill="none" stroke="#4A2C2A" stroke-width="3" stroke-linecap="round" />
-                    <!-- Plate/Saucer -->
-                    <path d="M15,85 L85,85 C85,85 80,90 50,90 C20,90 15,85 15,85 Z" fill="#1E1312" />
+                    <path class="steam steam-1" d="M35,30 C30,10 45,5 45,15 C45,25 35,35 50,45" fill="none" stroke="#C88A4B" stroke-width="2.5" stroke-linecap="round" />
+                    <path class="steam steam-2" d="M50,30 C45,12 60,8 60,18 C60,28 50,38 65,48" fill="none" stroke="#D8A76A" stroke-width="2.5" stroke-linecap="round" />
+                    <path class="steam steam-3" d="M65,30 C60,15 70,10 70,20 C70,30 65,40 75,50" fill="none" stroke="#A43E3B" stroke-width="2" stroke-linecap="round" />
+                    <path d="M25,50 L75,50 C75,70 65,80 50,80 C35,80 25,70 25,50 Z" fill="#3B231A" stroke="#140C09" stroke-width="3" />
+                    <path d="M75,55 C82,55 85,60 85,65 C85,70 82,75 75,75" fill="none" stroke="#3B231A" stroke-width="3" stroke-linecap="round" />
+                    <path d="M15,85 L85,85 C85,85 80,90 50,90 C20,90 15,85 15,85 Z" fill="#140C09" />
                 </svg>
             </div>
             <div class="loader-brand">
@@ -43,14 +42,57 @@
         </div>
     </div>
 
+    <!-- ==========================================================
+         CINEMA STAGE OVERLAY (SCENE ONE & SCENE THREE ANIMATIONS)
+         ========================================================== -->
+    <div class="cinema-stage-overlay active" id="cinema-stage-overlay" aria-hidden="false">
+        <div class="cinema-topbar">
+            <div class="cinema-brand-wrap">
+                <div class="cinema-brand-mark">BOSS <span>CAFE</span></div>
+                <div class="cinema-stage-subtitle" id="cinema-stage-subtitle">BOSS CAFE · "Every Craving Has A Story."</div>
+            </div>
+
+            <div class="cinema-progress-wrap">
+                <div class="cinema-progress-track">
+                    <div class="cinema-progress-bar" id="cinema-progress-bar"></div>
+                </div>
+                <div class="cinema-progress-text" id="cinema-progress-text">Scroll to experience</div>
+            </div>
+
+            <div class="cinema-actions">
+                <button type="button" class="cinema-btn" id="cinema-back-btn" hidden>
+                    <i class="fas fa-arrow-left"></i>
+                    <span class="btn-label-hide-sm">3D Cravings</span>
+                </button>
+                <button type="button" class="cinema-btn" id="cinema-scrolling-btn" title="Toggle Scroll-Driven Animation">
+                    <i class="fas fa-arrows-up-down"></i>
+                    <span>Scrolling</span>
+                </button>
+                <button type="button" class="cinema-btn primary" id="cinema-continue-btn" hidden>
+                    Continue →
+                </button>
+            </div>
+        </div>
+        <div class="cinema-iframe-mount" id="cinema-iframe-mount"></div>
+    </div>
+
+    <!-- OAT & EMBER INSPIRED TRANSITION VEIL -->
+    <div class="oat-ember-transition" id="oat-ember-transition" aria-hidden="true">
+        <div class="transition-ring-glow"></div>
+        <div class="transition-copy">
+            <h2 id="transition-title">EXPLORE YOUR CRAVINGS</h2>
+            <p id="transition-sub">Every flavour has its own story.</p>
+        </div>
+    </div>
+
     <!-- MAIN INTERFACE -->
     <div id="app-content">
-        
+
         <!-- STICKY NAVIGATION BAR -->
         <header class="navbar-header" id="navbar">
             <div class="nav-container">
                 <!-- Brand Logo -->
-                <a href="#" class="brand-logo">
+                <a href="#floating-cravings" class="brand-logo" id="nav-brand-home">
                     <span class="logo-boss">
                         <span class="logo-b">B</span>
                         <span class="logo-o">O</span>
@@ -59,11 +101,10 @@
                     </span>
                     <div class="logo-cup-wrapper">
                         <svg class="logo-cup-svg" viewBox="0 0 100 100" width="36" height="36">
-                            <!-- Steam path showing heart curls -->
-                            <path class="logo-steam" d="M40,25 C38,15 48,10 48,18 C48,25 40,30 50,38" fill="none" stroke="#E76F51" stroke-width="2" stroke-linecap="round" />
-                            <path class="logo-cup-body" d="M30,40 L70,40 C70,55 62,65 50,65 C38,65 30,55 30,40 Z" fill="#4A2C2A" />
-                            <path class="logo-cup-handle" d="M70,45 C75,45 78,48 78,52 C78,56 75,59 70,59" fill="none" stroke="#4A2C2A" stroke-width="2.5" />
-                            <path class="logo-saucer" d="M22,70 L78,70 C78,70 74,74 50,74 C26,74 22,70 22,70 Z" fill="#1E1312" />
+                            <path class="logo-steam" d="M40,25 C38,15 48,10 48,18 C48,25 40,30 50,38" fill="none" stroke="#C88A4B" stroke-width="2" stroke-linecap="round" />
+                            <path class="logo-cup-body" d="M30,40 L70,40 C70,55 62,65 50,65 C38,65 30,55 30,40 Z" fill="#D8A76A" />
+                            <path class="logo-cup-handle" d="M70,45 C75,45 78,48 78,52 C78,56 75,59 70,59" fill="none" stroke="#D8A76A" stroke-width="2.5" />
+                            <path class="logo-saucer" d="M22,70 L78,70 C78,70 74,74 50,74 C26,74 22,70 22,70 Z" fill="#F5EDE3" />
                         </svg>
                     </div>
                     <span class="logo-cafe">CAFÉ</span>
@@ -72,19 +113,19 @@
                 <!-- Desktop Navigation Links -->
                 <nav class="nav-links-wrapper" id="nav-links">
                     <ul class="nav-menu">
-                        <li><a href="#" class="nav-item active">Home</a></li>
-                        <li><a href="#welcome" class="nav-item">About Us</a></li>
-                        <li><a href="#menu" class="nav-item">Menu</a></li>
-                        <li><a href="#couple-corner" class="nav-item">Couple Corner</a></li>
-                        <li><a href="#interior" class="nav-item">Our Interior</a></li>
-                        <li><a href="#table-exp" class="nav-item">Table Experience</a></li>
-                        <li><a href="#gallery" class="nav-item">Gallery</a></li>
+                        <li><a href="#hero" class="nav-item">Home</a></li>
+                        <li><a href="#menu" class="nav-item">Overall Menu</a></li>
+                        <li><a href="#special-offers" class="nav-item">Today Special</a></li>
+                        <li><a href="#floating-cravings" class="nav-item active" id="nav-3d-cravings">3D Cravings</a></li>
                         <li><a href="#contact" class="nav-item">Contact</a></li>
                     </ul>
                 </nav>
 
                 <!-- Navigation Controls -->
                 <div class="nav-controls">
+                    <button class="control-btn" id="replay-coffee-nav" title="Replay Coffee Spiral Intro" aria-label="Replay Coffee Spiral Intro">
+                        <i class="fas fa-mug-hot"></i>
+                    </button>
                     <button class="control-btn" id="search-trigger" aria-label="Search">
                         <i class="fas fa-search"></i>
                     </button>
@@ -92,12 +133,13 @@
                         <i class="fas fa-heart"></i>
                         <span class="badge" id="fav-count">0</span>
                     </button>
-                    <button class="control-btn" id="cart-trigger" aria-label="Shopping Cart">
+                    <button class="control-btn nav-cart-btn" id="cart-trigger" aria-label="Cart">
                         <i class="fas fa-shopping-bag"></i>
+                        <span class="nav-cart-label">Cart</span>
                         <span class="badge" id="cart-count">0</span>
                     </button>
                     <a href="#reservation" class="btn btn-reserve-nav">Reserve Table</a>
-                    
+
                     <!-- Mobile Hamburger -->
                     <button class="hamburger-menu" id="hamburger" aria-label="Toggle Menu">
                         <span class="bar"></span>
@@ -110,18 +152,103 @@
             <div class="nav-search-overlay" id="search-overlay">
                 <div class="search-inner">
                     <input type="text" id="navbar-search-input" placeholder="What are you craving today? 🔍">
-                    <button id="search-close-btn"><i class="fas fa-times"></i></button>
+                    <button id="search-close-btn" aria-label="Close Search"><i class="fas fa-times"></i></button>
                 </div>
             </div>
         </header>
 
-        <!-- HERO SECTION -->
+        <!-- ==========================================================
+             SCENE TWO: OAT & EMBER INSPIRED 3D FLOATING FOOD OBJECTS
+             ========================================================== -->
+        <section class="floating-cravings-section" id="floating-cravings" hidden aria-label="Explore Your Cravings 3D Selection">
+            <div class="cravings-orbit-aura" aria-hidden="true"></div>
+
+            <div class="cravings-header">
+                <span class="cravings-eyebrow">BOSS CAFÉ · 3D CRAVINGS EXPERIENCE</span>
+                <h1 class="cravings-title">EXPLORE YOUR CRAVINGS</h1>
+                <p class="cravings-subtitle">Every flavour has its own story.</p>
+                <p class="cravings-hint">Select a book to discover its flavour story.</p>
+            </div>
+
+            <!-- 7 UNIQUE 3D FOOD BOOKS CAROUSEL -->
+            <div class="vs-showcase" aria-label="7 Collectible 3D Food Books">
+                <div class="vs-shelf" id="vasari-shelf">
+                    <div class="vs-stage" id="vasari-stage"></div>
+                </div>
+
+                <button type="button" class="vs-arrow vs-l" id="vasari-prev" aria-label="Previous book">
+                    <svg viewBox="0 0 18 10"><path d="M5 1L1 5l4 4M1 5h17" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+                </button>
+                <button type="button" class="vs-arrow vs-r" id="vasari-next" aria-label="Next book">
+                    <svg viewBox="0 0 18 10"><path d="M13 1l4 4-4 4M17 5H0" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+                </button>
+            </div>
+
+            <div class="cravings-bottom-bar">
+                <div class="book-selected-panel">
+                    <h2 class="book-selected-title" id="vasari-cap-t">BLENDY MILKSHAKE</h2>
+                    <p class="book-selected-desc" id="vasari-cap-d">Thick chilled strawberry, Belgian cocoa, and velvety gelato spun to perfection.</p>
+                    <button type="button" class="book-open-story-btn" id="vasari-open-story">
+                        <i class="fas fa-book-open"></i>
+                        <span>OPEN STORY</span>
+                    </button>
+                </div>
+
+                <div class="book-category-pills" id="book-category-pills" role="navigation" aria-label="Select a Food Book"></div>
+                <div class="cravings-dock" id="cravings-dock" hidden aria-hidden="true"></div>
+
+                <a href="#hero" class="cravings-explore-link">
+                    <span>Explore Overall Menu &amp; Café</span>
+                    <i class="fas fa-chevron-down"></i>
+                </a>
+            </div>
+        </section>
+
+        <!-- ==========================================================
+             SCENE THREE COLLECTION VIEW (SHOWN AFTER ANIMATION COMPLETES)
+             ========================================================== -->
+        <section class="collection-stage-section" id="collection-stage" hidden aria-label="Selected Food Collection">
+            <div class="container">
+                <div class="collection-nav-row">
+                    <div class="collection-nav-left">
+                        <button type="button" class="exp-pill-btn" id="collection-back-btn">
+                            <i class="fas fa-arrow-left"></i> Back to 3D Food Selection
+                        </button>
+                        <button type="button" class="exp-pill-btn" id="collection-replay-btn">
+                            <i class="fas fa-rotate-right"></i> Replay Animation
+                        </button>
+                    </div>
+                    <div class="collection-nav-right">
+                        <a href="#menu" class="exp-pill-btn gold">
+                            <span>Browse Full Café</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="collection-header-box">
+                    <span class="collection-eyebrow">BOSS CAFE · SIGNATURE STORY COLLECTION</span>
+                    <h2 class="collection-heading" id="collection-heading">COLLECTION</h2>
+                    <p class="collection-tagline" id="collection-tagline"></p>
+                    <div class="collection-notice-row">
+                        <span class="sample-price-banner">
+                            <i class="fas fa-tag"></i> Editable Sample Prices (INR ₹) — Update in js/collections-data.js
+                        </span>
+                        <span class="collection-ref-note" id="collection-ref-note" hidden></span>
+                    </div>
+                </div>
+
+                <div class="collection-switcher" id="collection-switcher" aria-label="Switch food category"></div>
+
+                <div class="collection-grid" id="collection-grid"></div>
+            </div>
+        </section>
+
+        <!-- HERO SECTION (CLASSIC CAFE HOME) -->
         <section class="hero-section" id="hero">
             <div class="hero-parallax-bg"></div>
-            <!-- Overlay to darken background slightly for contrast -->
             <div class="hero-overlay"></div>
-            
-            <!-- Floating Elements -->
+
             <div class="floating-items">
                 <div class="floating-item bean bean-1"><i class="fa-solid fa-seedling text-coffee"></i></div>
                 <div class="floating-item bean bean-2"><i class="fa-solid fa-leaf text-sage"></i></div>
@@ -131,35 +258,34 @@
 
             <div class="hero-content">
                 <div class="hero-logo-box">
-                    <h1 class="hero-title">
+                    <h2 class="hero-title">
                         <span class="hero-boss-letters">
-                            <span class="hero-letter" style="--c: #4A2C2A; --d: 0.1s">B</span>
-                            <span class="hero-letter" style="--c: #E76F51; --d: 0.2s">O</span>
-                            <span class="hero-letter" style="--c: #F4A261; --d: 0.3s">S</span>
-                            <span class="hero-letter" style="--c: #BC4749; --d: 0.4s">S</span>
+                            <span class="hero-letter" style="--c: #E8DBC9; --d: 0.1s">B</span>
+                            <span class="hero-letter" style="--c: #C88A4B; --d: 0.2s">O</span>
+                            <span class="hero-letter" style="--c: #D8A76A; --d: 0.3s">S</span>
+                            <span class="hero-letter" style="--c: #A43E3B; --d: 0.4s">S</span>
                         </span>
                         <span class="hero-cafe-txt">CAFÉ</span>
-                    </h1>
+                    </h2>
                 </div>
-                <p class="hero-tagline">"Sip Bold. Love Deep. Create Memories."</p>
+                <p class="hero-tagline">"Every Craving Has A Story." · Sip Bold. Love Deep.</p>
                 <div class="hero-buttons">
-                    <a href="#menu" class="btn btn-primary btn-animated">EXPLORE MENU</a>
-                    <a href="#reservation" class="btn btn-secondary btn-animated">RESERVE YOUR TABLE</a>
+                    <button type="button" class="btn btn-primary btn-animated" id="hero-open-3d-btn">EXPLORE 3D CRAVINGS</button>
+                    <a href="#menu" class="btn btn-secondary btn-animated">EXPLORE MENU</a>
+                    <a href="#reservation" class="btn btn-secondary btn-animated">RESERVE TABLE</a>
                 </div>
-                
-                <!-- Floating Coffee Cup Graphic in Hero -->
+
                 <div class="hero-floating-cup">
                     <svg class="hero-cup-svg" viewBox="0 0 100 100" width="100" height="100">
-                        <path class="hero-steam steam-1" d="M35,25 C30,5 45,0 45,10 C45,20 35,30 50,40" fill="none" stroke="#F4A261" stroke-width="2" stroke-linecap="round" />
-                        <path class="hero-steam steam-2" d="M50,25 C45,7 60,3 60,13 C60,23 50,33 65,43" fill="none" stroke="#E76F51" stroke-width="2" stroke-linecap="round" />
-                        <path d="M25,45 L75,45 C75,65 65,75 50,75 C35,75 25,65 25,45 Z" fill="#4A2C2A" stroke="#1E1312" stroke-width="2" />
-                        <path d="M75,50 C82,50 85,55 85,60 C85,65 82,70 75,70" fill="none" stroke="#4A2C2A" stroke-width="2" stroke-linecap="round" />
-                        <path d="M15,80 L85,80" fill="none" stroke="#1E1312" stroke-width="3" stroke-linecap="round" />
+                        <path class="hero-steam steam-1" d="M35,25 C30,5 45,0 45,10 C45,20 35,30 50,40" fill="none" stroke="#D8A76A" stroke-width="2" stroke-linecap="round" />
+                        <path class="hero-steam steam-2" d="M50,25 C45,7 60,3 60,13 C60,23 50,33 65,43" fill="none" stroke="#C88A4B" stroke-width="2" stroke-linecap="round" />
+                        <path d="M25,45 L75,45 C75,65 65,75 50,75 C35,75 25,65 25,45 Z" fill="#3B231A" stroke="#F5EDE3" stroke-width="2" />
+                        <path d="M75,50 C82,50 85,55 85,60 C85,65 82,70 75,70" fill="none" stroke="#F5EDE3" stroke-width="2" stroke-linecap="round" />
+                        <path d="M15,80 L85,80" fill="none" stroke="#D8A76A" stroke-width="3" stroke-linecap="round" />
                     </svg>
                 </div>
             </div>
-            
-            <!-- Scroll Indicator -->
+
             <div class="scroll-down-indicator">
                 <a href="#welcome">
                     <span>SCROLL DOWN</span>
@@ -178,24 +304,24 @@
                             <span class="img-badge">Rich Espresso</span>
                         </div>
                         <div class="image-box box-2 scroll-reveal" style="transition-delay: 0.2s;">
-                            <img src="image/chocolate.jpg"Traditional Indian Cutting Chai" class="img-responsive">
-                            <span class="img-badge">Indian Cutting Chai</span>
+                            <img src="image/chocolate.jpg" alt="Traditional Indian Cutting Chai and Chocolate" class="img-responsive">
+                            <span class="img-badge">Artisan Cocoa &amp; Chai</span>
                         </div>
                         <div class="image-box box-3 scroll-reveal" style="transition-delay: 0.4s;">
                             <img src="https://images.unsplash.com/photo-1564355808539-22fda35bed7e?q=80&w=600&auto=format&fit=crop" alt="Decadent Chocolate Cake Dessert" class="img-responsive">
                             <span class="img-badge">Fresh Cakes</span>
                         </div>
                     </div>
-                    
+
                     <div class="welcome-content scroll-reveal" style="transition-delay: 0.3s;">
                         <span class="section-subtitle">Introduction</span>
                         <h2 class="section-title">Welcome to BOSS CAFÉ</h2>
                         <h3 class="section-tagline">"Where Every Sip Tells a Story."</h3>
                         <p class="section-desc">
-                            BOSS CAFÉ is a modern Indian couple café where freshly ground premium espresso blends, authentic spiced cutting chais, decadent desserts, and beautiful memories come together.
+                            BOSS CAFÉ is a modern international-meets-Indian couple café where freshly ground espresso blends, spiced cutting chais, handcrafted desserts, and unforgettable memories come together.
                         </p>
                         <p class="section-desc">
-                            Designed with cozy wooden textures, romantic lighting, and Instagram-worthy garden nooks, it is the ultimate haven for romantic dates, quiet readings, and colorful conversations.
+                            Designed with warm walnut textures, amber lighting, and cozy garden nooks, it is the ultimate haven for romantic dates, quiet readings, and heartfelt conversations.
                         </p>
                         <div class="welcome-features">
                             <div class="feat-item">
@@ -211,7 +337,7 @@
                                 <span>Eco-Friendly Vibes</span>
                             </div>
                         </div>
-                        <a href="#about" class="btn btn-primary">Read Our Story</a>
+                        <a href="#menu" class="btn btn-primary">Explore Overall Menu</a>
                     </div>
                 </div>
             </div>
@@ -224,9 +350,8 @@
                     <span class="section-subtitle">Limited Time Deals</span>
                     <h2 class="section-title">🔥 Today's Special Offers</h2>
                 </div>
-                
+
                 <div class="offers-grid">
-                    <!-- Countdown Card -->
                     <div class="offer-card timer-card scroll-reveal">
                         <div class="timer-overlay"></div>
                         <div class="timer-content">
@@ -250,14 +375,13 @@
                         </div>
                     </div>
 
-                    <!-- Combo Cards -->
                     <div class="offer-card combo-card scroll-reveal" style="transition-delay: 0.2s;">
                         <span class="discount-badge">25% OFF</span>
                         <div class="offer-image">
-                            <img src="image/peakcake.jpg"Coffee and Cake Combo Offer">
+                            <img src="image/peakcake.jpg" alt="Coffee and Cake Combo Offer">
                         </div>
                         <div class="offer-details">
-                            <h4>Coffee & Cake Combo</h4>
+                            <h4>Coffee &amp; Cake Combo</h4>
                             <p>1 Café Latte + 1 Chocolate Lava Cake</p>
                             <div class="offer-price">
                                 <span class="old-price">₹420</span>
@@ -270,7 +394,7 @@
                     <div class="offer-card combo-card scroll-reveal" style="transition-delay: 0.4s;">
                         <span class="discount-badge">15% OFF</span>
                         <div class="offer-image">
-                            <img src= "image/samosas.jpg"Evening Chai and Snacks Combo">
+                            <img src="image/samosas.jpg" alt="Evening Chai and Snacks Combo">
                         </div>
                         <div class="offer-details">
                             <h4>Evening Chai Combo</h4>
@@ -290,34 +414,36 @@
         <section class="menu-section" id="menu">
             <div class="container">
                 <div class="section-header text-center">
-                    <span class="section-subtitle">Delicious Selection</span>
-                    <h2 class="section-title">Explore BOSS Menu</h2>
+                    <span class="section-subtitle">Overall Menu</span>
+                    <h2 class="section-title">Explore Overall Menu</h2>
+                    <div><span class="menu-sample-note">Editable Sample INR (₹) Prices Shown · All 7 Cravings Categories + Café Classics</span></div>
                 </div>
 
-                <!-- Search & Filters Container -->
                 <div class="menu-controls scroll-reveal">
-                    <!-- Search Bar -->
                     <div class="menu-search">
                         <i class="fas fa-search search-icon"></i>
                         <input type="text" id="menu-search-input" placeholder="What are you craving today? 🔍">
                     </div>
 
-                    <!-- Category Filter Buttons -->
                     <div class="menu-filter-container">
                         <div class="filter-scroll">
                             <button class="filter-btn active" data-filter="all">All Items</button>
                             <button class="filter-btn" data-filter="coffee">☕ Hot Coffee</button>
-                            <button class="filter-btn" data-filter="tea">🫖 Tea & Chai</button>
+                            <button class="filter-btn" data-filter="tea">🫖 Tea &amp; Chai</button>
                             <button class="filter-btn" data-filter="cold-drinks">🧊 Cold Drinks</button>
                             <button class="filter-btn" data-filter="milkshakes">🥤 Milkshakes</button>
                             <button class="filter-btn" data-filter="cakes">🍰 Cakes</button>
+                            <button class="filter-btn" data-filter="chocolate">🍫 Chocolate</button>
+                            <button class="filter-btn" data-filter="pies">🥧 Pies</button>
+                            <button class="filter-btn" data-filter="brownies">🟫 Brownies</button>
+                            <button class="filter-btn" data-filter="pasta">🍝 Pasta</button>
+                            <button class="filter-btn" data-filter="burgers">🍔 Burgers</button>
                             <button class="filter-btn" data-filter="desserts">🍨 Desserts</button>
                             <button class="filter-btn" data-filter="snacks">🍕 Snacks</button>
                             <button class="filter-btn" data-filter="specials">🇮🇳 Indian Specials</button>
                         </div>
                     </div>
 
-                    <!-- Sort Options -->
                     <div class="menu-sorting">
                         <label for="menu-sort-select">Sort By:</label>
                         <select id="menu-sort-select">
@@ -328,14 +454,11 @@
                     </div>
                 </div>
 
-                <!-- Menu Cards Grid -->
-                <div class="menu-grid" id="menu-items-grid">
-                    <!-- Rendered Dynamically via JS -->
-                </div>
+                <div class="menu-grid" id="menu-items-grid"></div>
             </div>
         </section>
 
-        <!-- COUPLE CORNER ❤️ -->
+        <!-- COUPLE CORNER -->
         <section class="couple-corner-section" id="couple-corner">
             <div class="container">
                 <div class="grid-2">
@@ -344,15 +467,12 @@
                         <h2 class="section-title">BOSS COUPLE CORNER</h2>
                         <h3 class="section-tagline">"Good Coffee. Great Company. Beautiful Memories."</h3>
                         <p class="section-desc">
-                            We believe that conversations brew best when shared with someone special. The BOSS Couple Corner features custom secluded two-person booths framed by soft warm fairy lights, fresh money plant green screens, aromatic candles, and a perfectly romantic soundtrack.
+                            We believe that conversations brew best when shared with someone special. The BOSS Couple Corner features secluded two-person booths framed by warm fairy lights, lush indoor vines, aromatic candles, and a curated acoustic soundtrack.
                         </p>
-                        
-                        <!-- Special Couple Packages -->
+
                         <div class="couple-packages">
                             <h4>Special Couple Packages:</h4>
-                            
                             <div class="package-list">
-                                <!-- Package 1 -->
                                 <div class="package-item">
                                     <div class="pkg-icon"><i class="fas fa-heart text-red"></i></div>
                                     <div class="pkg-details">
@@ -361,16 +481,14 @@
                                         <button class="btn btn-accent btn-sm add-package-btn" data-package="perfect-date">Add to Cart</button>
                                     </div>
                                 </div>
-                                <!-- Package 2 -->
                                 <div class="package-item">
                                     <div class="pkg-icon"><i class="fas fa-fire text-orange"></i></div>
                                     <div class="pkg-details">
-                                        <h5>Coffee & Love <span class="pkg-price">₹649</span></h5>
+                                        <h5>Coffee &amp; Love <span class="pkg-price">₹649</span></h5>
                                         <p>2 Cold Coffees + 1 Veg Pizza + 1 Tiramisu Dessert</p>
                                         <button class="btn btn-accent btn-sm add-package-btn" data-package="coffee-love">Add to Cart</button>
                                     </div>
                                 </div>
-                                <!-- Package 3 -->
                                 <div class="package-item">
                                     <div class="pkg-icon"><i class="fas fa-mug-hot text-yellow"></i></div>
                                     <div class="pkg-details">
@@ -383,7 +501,6 @@
                         </div>
                     </div>
 
-                    <!-- Couple Graphic or Styled Collage -->
                     <div class="couple-graphics scroll-reveal" style="transition-delay: 0.3s;">
                         <div class="couple-card-collage">
                             <div class="collage-card card-main">
@@ -396,7 +513,6 @@
                             <div class="collage-card card-sub-1">
                                 <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=400&auto=format&fit=crop" alt="Couple cafe evening date environment">
                             </div>
-                            
                         </div>
                     </div>
                 </div>
@@ -407,20 +523,18 @@
         <section class="interior-section" id="interior">
             <div class="container">
                 <div class="section-header text-center">
-                    <span class="section-subtitle">Vibe & Ambience</span>
+                    <span class="section-subtitle">Vibe &amp; Ambience</span>
                     <h2 class="section-title">🏡 Step into BOSS CAFÉ</h2>
                 </div>
 
                 <div class="interior-grid">
-                    <!-- Card 1 -->
                     <div class="interior-card scroll-reveal">
                         <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=600&auto=format&fit=crop" alt="Modern Indian wooden textures at Boss Cafe">
                         <div class="interior-overlay-content">
-                            <h4>Wooden Textures & Warm Lights</h4>
+                            <h4>Wooden Textures &amp; Warm Lights</h4>
                             <p>Bespoke solid wood tables, terracotta accent finishes, and hanging brass lights.</p>
                         </div>
                     </div>
-                    <!-- Card 2 -->
                     <div class="interior-card scroll-reveal" style="transition-delay: 0.2s;">
                         <img src="https://images.unsplash.com/photo-1463797221720-6b07e6426c24?q=80&w=600&auto=format&fit=crop" alt="Money plants and indoor vines decoration">
                         <div class="interior-overlay-content">
@@ -428,15 +542,13 @@
                             <p>Fresh money plants, trailing ivy leaves, and potted terracotta creepers.</p>
                         </div>
                     </div>
-                    <!-- Card 3 -->
                     <div class="interior-card scroll-reveal" style="transition-delay: 0.4s;">
                         <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?q=80&w=600&auto=format&fit=crop" alt="Coffee Counter and cake display">
                         <div class="interior-overlay-content">
-                            <h4>Espresso & Chai Counter</h4>
+                            <h4>Espresso &amp; Chai Counter</h4>
                             <p>Watch our master baristas pull shots and boil freshly ground ginger masala tea.</p>
                         </div>
                     </div>
-                    <!-- Card 4 -->
                     <div class="interior-card scroll-reveal" style="transition-delay: 0.5s;">
                         <img src="https://images.unsplash.com/photo-1498804103079-a6351b050096?q=80&w=600&auto=format&fit=crop" alt="Instagram photography corner background">
                         <div class="interior-overlay-content">
@@ -448,72 +560,53 @@
             </div>
         </section>
 
-        <!-- TABLE EXPERIENCE -->
-        <section class="table-experience-section" id="table-exp">
+        <!-- GALLERY SECTION (MASONRY & LIGHTBOX) -->
+        <section class="gallery-section" id="gallery">
             <div class="container">
                 <div class="section-header text-center">
-                    <span class="section-subtitle">Interactive Setup</span>
-                    <h2 class="section-title">Your Table. Your Story.</h2>
-                    <p class="section-desc max-width-600">Hover over different objects on the couple table to reveal the stories, craftsmanship, and recipes behind them.</p>
+                    <span class="section-subtitle">Visual Journal</span>
+                    <h2 class="section-title">📸 BOSS CAFÉ Gallery</h2>
+                    <p class="section-desc max-width-600">Moments poured in spirals, plated with craft, and shared across warm evenings.</p>
                 </div>
 
-                <!-- Table Mockup Container -->
-                <div class="table-mockup-wrapper scroll-reveal">
-                    <div class="table-wood">
-                        <!-- Table Lamp (Cozy lighting) -->
-                        <div class="table-object item-lamp" data-tip="Warm cozy pendant lighting casting the perfect intimate glow for date nights.">
-                            <div class="glow-effect"></div>
-                            <i class="fas fa-lightbulb"></i>
-                            <span class="indicator-pulse"></span>
-                        </div>
-
-                        <!-- Money Plant Vase -->
-                        <div class="table-object item-plant" data-tip="A fresh touch of natural green. Our signature money plants bring oxygen and cozy garden vibes.">
-                            <i class="fas fa-seedling"></i>
-                            <span class="indicator-pulse"></span>
-                        </div>
-
-                        <!-- Cappuccino Cup 1 -->
-                        <div class="table-object item-cup-1" data-tip="Freshly brewed cappuccino using 100% Arabica Indian beans, topped with microfoam art.">
-                            <div class="steam-cup"></div>
-                            <i class="fas fa-coffee"></i>
-                            <span class="indicator-pulse"></span>
-                        </div>
-
-                        <!-- Cardamom Tea Cup 2 -->
-                        <div class="table-object item-cup-2" data-tip="Warm Cardamom Spiced Tea made in typical copper kettle. Comforting and bold.">
-                            <div class="steam-cup"></div>
-                            <i class="fas fa-mug-hot"></i>
-                            <span class="indicator-pulse"></span>
-                        </div>
-
-                        <!-- Cake Plate -->
-                        <div class="table-object item-cake" data-tip="Chocolate Lava Cake, baked fresh. Crumbles softly to release molten premium Belgian chocolate.">
-                            <i class="fas fa-birthday-cake"></i>
-                            <span class="indicator-pulse"></span>
-                        </div>
-                        
-                        <!-- Table Text overlay for hover description -->
-                        <div class="table-tooltip-box" id="table-info-box">
-                            Hover over any item on the table to explore!
-                        </div>
+                <div class="gallery-masonry">
+                    <div class="gallery-item scroll-reveal" data-src="image/surface.jpg">
+                        <img src="image/surface.jpg" alt="Artisan Latte Pour at BOSS CAFÉ" loading="lazy">
+                        <div class="gallery-hover"><i class="fas fa-search-plus"></i><span>Signature Spiral Latte Art</span></div>
+                    </div>
+                    <div class="gallery-item scroll-reveal" data-src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?q=80&w=1000&auto=format&fit=crop">
+                        <img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?q=80&w=700&auto=format&fit=crop" alt="Strawberry Shortcake Slice" loading="lazy">
+                        <div class="gallery-hover"><i class="fas fa-search-plus"></i><span>Rubelle Strawberry Shortcake</span></div>
+                    </div>
+                    <div class="gallery-item scroll-reveal" data-src="image/chocolate.jpg">
+                        <img src="image/chocolate.jpg" alt="Handcrafted Dark Chocolate Bark" loading="lazy">
+                        <div class="gallery-hover"><i class="fas fa-search-plus"></i><span>Morello Cherry Chocolate</span></div>
+                    </div>
+                    <div class="gallery-item scroll-reveal" data-src="https://images.unsplash.com/photo-1568571780765-9276ac8b75a2?q=80&w=1000&auto=format&fit=crop">
+                        <img src="https://images.unsplash.com/photo-1568571780765-9276ac8b75a2?q=80&w=700&auto=format&fit=crop" alt="Golden Lattice Orchard Apple Pie" loading="lazy">
+                        <div class="gallery-hover"><i class="fas fa-search-plus"></i><span>Orchard Apple Lattice Pie</span></div>
+                    </div>
+                    <div class="gallery-item scroll-reveal" data-src="image/peakcake.jpg">
+                        <img src="image/peakcake.jpg" alt="Espresso & Cake Pairing" loading="lazy">
+                        <div class="gallery-hover"><i class="fas fa-search-plus"></i><span>Midnight Fudge &amp; Espresso</span></div>
+                    </div>
+                    <div class="gallery-item scroll-reveal" data-src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=1000&auto=format&fit=crop">
+                        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=700&auto=format&fit=crop" alt="Ember & Bun Stacked Smash Burger" loading="lazy">
+                        <div class="gallery-hover"><i class="fas fa-search-plus"></i><span>Ember &amp; Bun Smash Burger</span></div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- GALLERY SECTION (MASONRY & LIGHTBOX) -->
-       
-
         <!-- LIGHTBOX CONTAINER -->
         <div class="lightbox-modal" id="lightbox">
             <span class="lightbox-close" id="lightbox-close">&times;</span>
-            <button class="lightbox-prev" id="lightbox-prev"><i class="fas fa-chevron-left"></i></button>
+            <button class="lightbox-prev" id="lightbox-prev" aria-label="Previous Image"><i class="fas fa-chevron-left"></i></button>
             <div class="lightbox-content">
                 <img id="lightbox-img" src="" alt="Zoomed view">
                 <div id="lightbox-caption">Caption text</div>
             </div>
-            <button class="lightbox-next" id="lightbox-next"><i class="fas fa-chevron-right"></i></button>
+            <button class="lightbox-next" id="lightbox-next" aria-label="Next Image"><i class="fas fa-chevron-right"></i></button>
         </div>
 
         <!-- TABLE RESERVATION SECTION -->
@@ -528,7 +621,7 @@
                         </p>
                         <div class="reservation-features">
                             <div class="r-feat">
-                                <i class="fas fa-candle"></i>
+                                <i class="fas fa-fire-flame-curved"></i>
                                 <span>Candlelight Ready</span>
                             </div>
                             <div class="r-feat">
@@ -588,118 +681,19 @@
                     </div>
                 </div>
             </div>
-            
+
             <!-- Reservation Confirmation Modal Overlay -->
             <div class="confirmation-overlay" id="confirm-overlay">
                 <div class="confirm-card">
                     <div class="confirm-icon"><i class="fas fa-heart"></i></div>
                     <h3>Table Reserved! ❤️</h3>
-                    <p>We are delighted to welcome you to <b>BOSS CAFÉ</b>. A confirmation SMS with details has been sent to your phone number.</p>
+                    <p>We are delighted to welcome you to <b>BOSS CAFÉ</b>. Your seating preference has been logged for our host desk.</p>
                     <div class="confirm-details">
                         <p><strong>Name:</strong> <span id="conf-name">-</span></p>
-                        <p><strong>Date & Time:</strong> <span id="conf-datetime">-</span></p>
+                        <p><strong>Date &amp; Time:</strong> <span id="conf-datetime">-</span></p>
                         <p><strong>Seat:</strong> <span id="conf-seat">-</span></p>
                     </div>
                     <button class="btn btn-primary" id="confirm-close-btn">Awesome, See You!</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- ABOUT BOSS CAFÉ -->
-        <section class="about-section" id="about">
-            <div class="container">
-                <div class="grid-2 align-center">
-                    <div class="about-graphics scroll-reveal">
-                        <div class="about-frame">
-                            <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=600&auto=format&fit=crop" alt="Inside Boss Cafe main counters" class="about-img-1">
-                            <img src="https://images.unsplash.com/photo-1463797221720-6b07e6426c24?q=80&w=600&auto=format&fit=crop" alt="Eco plant walls" class="about-img-2">
-                        </div>
-                    </div>
-                    
-                    <div class="about-text scroll-reveal" style="transition-delay: 0.3s;">
-                        <span class="section-subtitle">Our Vision</span>
-                        <h2 class="section-title">More Than Just Coffee</h2>
-                        <p class="section-desc">
-                            BOSS CAFÉ was born out of a desire to create a visual and culinary masterpiece in the heart of our community. We integrated traditional Indian hospitality with a contemporary global café menu to curate something spectacular.
-                        </p>
-                        <p class="section-desc">
-                            It's a place where <b>coffee meets conversation</b>, where <b>spiced chai meets absolute comfort</b>, and where <b>decadent cakes meet beautiful celebrations</b>. Whether you are typing away on your laptop in a window seat, or celebrating an anniversary in our Couple Corner, you are writing your story on our tables.
-                        </p>
-                        <div class="about-stat-row">
-                            <div class="stat-box">
-                                <span class="stat-num">100%</span>
-                                <span class="stat-lbl">Arabica Blends</span>
-                            </div>
-                            <div class="stat-box">
-                                <span class="stat-num">50k+</span>
-                                <span class="stat-lbl">Happy Couples</span>
-                            </div>
-                            <div class="stat-box">
-                                <span class="stat-num">4.9★</span>
-                                <span class="stat-lbl">Google Reviews</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- TESTIMONIALS SECTION -->
-        <section class="testimonials-section" id="testimonials">
-            <div class="container">
-                <div class="section-header text-center">
-                    <span class="section-subtitle">Guest Reviews</span>
-                    <h2 class="section-title">❤️ What Our Guests Say</h2>
-                </div>
-
-                <!-- Testimonial Slider Container -->
-                <div class="testimonial-slider-wrapper scroll-reveal">
-                    <div class="testimonial-slider" id="testimonial-slider">
-                        <!-- Slide 1 -->
-                        <div class="testimonial-slide active">
-                            <div class="test-quote">“The Couple Corner is absolutely gorgeous! The fairy lights, the cozy candlelit tables, and the caramel cold coffee made our anniversary date unforgettable. BOSS CAFÉ is our new spot!”</div>
-                            <div class="test-profile">
-                                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=100&auto=format&fit=crop" alt="Ananya & Rohan Varma">
-                                <div class="profile-info">
-                                    <h5>Ananya & Rohan Varma</h5>
-                                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Slide 2 -->
-                        <div class="testimonial-slide">
-                            <div class="test-quote">“If you are looking for authentic South Indian Filter Coffee or a spicy cutting chai in a premium, modern setting, this is the place. The samosas are crispy and the service is extremely polite!”</div>
-                            <div class="test-profile">
-                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=100&auto=format&fit=crop" alt="Kabir Dev">
-                                <div class="profile-info">
-                                    <h5>Kabir Dev</h5>
-                                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Slide 3 -->
-                        <div class="testimonial-slide">
-                            <div class="test-quote">“Their blueberry cheesecake and hot chocolate lava cakes are out of this world. Outstanding aesthetics. Every single corner of the cafe is Instagram-worthy.”</div>
-                            <div class="test-profile">
-                                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=100&auto=format&fit=crop" alt="Meera Sen">
-                                <div class="profile-info">
-                                    <h5>Meera Sen</h5>
-                                    <div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Slide Controls -->
-                    <div class="slider-controls">
-                        <button class="slider-nav-btn" id="prev-test"><i class="fas fa-chevron-left"></i></button>
-                        <div class="slider-dots" id="slider-dots">
-                            <!-- Populated by JS -->
-                        </div>
-                        <button class="slider-nav-btn" id="next-test"><i class="fas fa-chevron-right"></i></button>
-                    </div>
                 </div>
             </div>
         </section>
@@ -716,7 +710,7 @@
                     <div class="contact-details scroll-reveal">
                         <h3>BOSS CAFÉ HQ</h3>
                         <p class="contact-intro">Feel free to drop by, call for orders, or book a reservation. We are active 7 days a week.</p>
-                        
+
                         <div class="info-list">
                             <div class="info-item">
                                 <div class="info-icon"><i class="fas fa-map-marker-alt"></i></div>
@@ -748,24 +742,22 @@
                             </div>
                         </div>
 
-                        <!-- Social Buttons -->
                         <div class="contact-social">
-                            <a href="#" class="social-btn insta"><i class="fab fa-instagram"></i></a>
-                            <a href="#" class="social-btn face"><i class="fab fa-facebook-f"></i></a>
-                            <a href="#" class="social-btn whatsapp"><i class="fab fa-whatsapp"></i></a>
+                            <a href="#contact" class="social-btn insta" aria-label="Instagram" data-info-title="BOSS CAFÉ on Instagram" data-info-body="Follow @bosscafe.in for daily latte spirals, pastry drops, and Couple Corner evenings in Coimbatore."><i class="fab fa-instagram"></i></a>
+                            <a href="#contact" class="social-btn face" aria-label="Facebook" data-info-title="BOSS CAFÉ on Facebook" data-info-body="Join our Coimbatore café community on Facebook for acoustic night schedules and seasonal specials."><i class="fab fa-facebook-f"></i></a>
+                            <a href="#contact" class="social-btn whatsapp" aria-label="WhatsApp" data-info-title="Order & Inquiry via WhatsApp" data-info-body="Message +91 94888 12345 on WhatsApp for group table bookings, custom celebration cakes, and takeaway pickup."><i class="fab fa-whatsapp"></i></a>
                         </div>
                     </div>
 
-                    <!-- Styled Google Map Placeholder -->
                     <div class="map-container scroll-reveal" style="transition-delay: 0.3s;">
-                        <!-- Embed friendly stylized mock map or real iframe -->
-                        <iframe 
-                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3915.7876122678667!2d76.99342537504593!3d11.05456428911145!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba8582f10b777a7%3A0x6bba5806b0000000!2sSaravanampatti%2C%20Coimbatore%2C%20Tamil%20Nadu!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin" 
-                            width="100%" 
-                            height="400" 
-                            style="border:0; border-radius: 12px; filter: grayscale(20%) sepia(10%) contrast(110%);" 
-                            allowfullscreen="" 
-                            loading="lazy" 
+                        <iframe
+                            title="BOSS CAFÉ Location Map"
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3915.7876122678667!2d76.99342537504593!3d11.05456428911145!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3ba8582f10b777a7%3A0x6bba5806b0000000!2sSaravanampatti%2C%20Coimbatore%2C%20Tamil%20Nadu!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
+                            width="100%"
+                            height="400"
+                            style="border:0; border-radius: 12px; filter: grayscale(20%) sepia(10%) contrast(110%);"
+                            allowfullscreen=""
+                            loading="lazy"
                             referrerpolicy="no-referrer-when-downgrade">
                         </iframe>
                     </div>
@@ -777,9 +769,8 @@
         <footer class="site-footer">
             <div class="container">
                 <div class="footer-top">
-                    <!-- Brand info -->
                     <div class="footer-brand">
-                        <a href="#" class="brand-logo footer-logo">
+                        <a href="#floating-cravings" class="brand-logo footer-logo">
                             <span class="logo-boss">
                                 <span class="logo-b">B</span>
                                 <span class="logo-o">O</span>
@@ -788,52 +779,52 @@
                             </span>
                             <span class="logo-cafe">CAFÉ</span>
                         </a>
-                        <p class="footer-moto">"Sip Bold. Love Deep. Create Memories."</p>
-                        <p class="footer-about-sm">Premium Indian-themed couple cafe blending contemporary espresso blends with traditional street tastes.</p>
+                        <p class="footer-moto">"Every Craving Has A Story." · Sip Bold. Love Deep.</p>
+                        <p class="footer-about-sm">Premium international-meets-Indian couple café crafting artisan espresso spirals, desserts, pasta, burgers, and smoothies.</p>
                     </div>
 
-                    <!-- Quick Links -->
                     <div class="footer-links">
                         <h4>Explore Links</h4>
                         <ul>
-                            <li><a href="#welcome">Our Story</a></li>
-                            <li><a href="#menu">BOSS Menu</a></li>
+                            <li><a href="#floating-cravings">3D Food Experience</a></li>
+                            <li><a href="#menu">Overall Menu</a></li>
                             <li><a href="#couple-corner">Couple Corner</a></li>
-                            <li><a href="#interior">Ambience Interior</a></li>
+                            <li><a href="#gallery">Visual Gallery</a></li>
                             <li><a href="#reservation">Table Reservation</a></li>
                         </ul>
                     </div>
 
-                    <!-- Categories -->
                     <div class="footer-links">
-                        <h4>Popular Items</h4>
+                        <h4>3D Story Collections</h4>
                         <ul>
-                            <li><a href="#menu">South Indian Filter Coffee</a></li>
-                            <li><a href="#menu">Masala Cutting Chai</a></li>
-                            <li><a href="#menu">Chocolate Lava Cake</a></li>
-                            <li><a href="#menu">Paneer Tikka Roll</a></li>
-                            <li><a href="#menu">Caramel Macchiato</a></li>
+                            <li><a href="#floating-cravings" data-launch-category="cake">Rubelle Cake Story</a></li>
+                            <li><a href="#floating-cravings" data-launch-category="chocolate">Cherry Chocolate Story</a></li>
+                            <li><a href="#floating-cravings" data-launch-category="pie">Orchard Pie Story</a></li>
+                            <li><a href="#floating-cravings" data-launch-category="milkshake">Blendy Milkshake Story</a></li>
+                            <li><a href="#floating-cravings" data-launch-category="brownie">Midnight Brownie Story</a></li>
+                            <li><a href="#floating-cravings" data-launch-category="pasta">Peanut Pasta Story</a></li>
+                            <li><a href="#floating-cravings" data-launch-category="burger">Burger Stack Story</a></li>
                         </ul>
                     </div>
 
-                    <!-- Newsletter or Contact summary -->
                     <div class="footer-newsletter">
                         <h4>Stay Connected</h4>
-                        <p>Subscribe to receive secret dates coupons and weekend special announcements!</p>
+                        <p>Subscribe to receive secret date coupons and weekend special announcements!</p>
                         <form class="footer-sub-form">
                             <input type="email" placeholder="Your Email Address" required>
-                            <button type="submit"><i class="fas fa-paper-plane"></i></button>
+                            <button type="submit" aria-label="Subscribe"><i class="fas fa-paper-plane"></i></button>
                         </form>
+                        <p id="newsletter-feedback" hidden style="color:#d8a76a;margin-top:10px;font-size:0.82rem;"></p>
                     </div>
                 </div>
 
                 <hr class="footer-divider">
 
                 <div class="footer-bottom">
-                    <p class="copyright">&copy; 2026 BOSS CAFÉ India. All Rights Reserved. Crafted for couples and coffee connoisseurs.</p>
+                    <p class="copyright">&copy; 2026 BOSS CAFÉ India. All Rights Reserved. Crafted for connoisseurs and conversations.</p>
                     <div class="footer-bottom-links">
-                        <a href="#">Privacy Policy</a>
-                        <a href="#">Terms & Conditions</a>
+                        <a href="#contact" data-info-title="Privacy Policy" data-info-body="BOSS CAFÉ stores cart items and reservations locally in your browser during preview mode and does not transmit payment credentials. Menu prices shown in INR (₹) are editable sample values.">Privacy Policy</a>
+                        <a href="#contact" data-info-title="Terms &amp; Conditions" data-info-body="All 3D food previews and sample INR prices are subject to in-café availability. Reservations include a 15-minute grace period.">Terms &amp; Conditions</a>
                     </div>
                 </div>
             </div>
@@ -843,12 +834,10 @@
         <div class="cart-drawer" id="cart-drawer">
             <div class="cart-drawer-header">
                 <h3><i class="fas fa-shopping-bag"></i> Your Order Cart</h3>
-                <button class="cart-close-btn" id="cart-close"><i class="fas fa-times"></i></button>
+                <button class="cart-close-btn" id="cart-close" aria-label="Close Cart"><i class="fas fa-times"></i></button>
             </div>
-            
-            <!-- Cart Items container -->
+
             <div class="cart-drawer-items" id="cart-items-container">
-                <!-- Populated dynamically via JS -->
                 <div class="empty-cart-message">
                     <i class="fas fa-coffee"></i>
                     <p>Your cart is empty. Let's brew something!</p>
@@ -856,28 +845,124 @@
                 </div>
             </div>
 
-            <!-- Cart footer details -->
             <div class="cart-drawer-footer" id="cart-summary-box">
                 <div class="cart-price-row">
                     <span>Subtotal:</span>
                     <span id="cart-subtotal">₹0</span>
                 </div>
                 <div class="cart-price-row">
-                    <span>GST & Service Charge (10%):</span>
+                    <span>GST &amp; Service Charge (10%):</span>
                     <span id="cart-tax">₹0</span>
                 </div>
                 <div class="cart-price-row total-row">
                     <span>Total Amount:</span>
                     <span id="cart-total">₹0</span>
                 </div>
-                <button class="btn btn-primary btn-block" id="proceed-order-btn">Proceed to Order</button>
+                <button class="btn btn-primary btn-block" id="proceed-order-btn">Proceed to Checkout</button>
             </div>
         </div>
         <div class="drawer-overlay" id="drawer-overlay"></div>
 
+        <!-- CHECKOUT ORDER REVIEW MODAL (HONEST COUNTER PREVIEW — NO FAKE PAYMENT SUCCESS) -->
+        <div class="boss-modal-overlay" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-modal-title">
+            <div class="boss-modal-card">
+                <div class="boss-modal-head">
+                    <h3 id="checkout-modal-title">Order Summary &amp; Checkout</h3>
+                    <button type="button" class="boss-modal-close" id="checkout-close-btn" aria-label="Close Checkout">&times;</button>
+                </div>
+                <div class="checkout-notice">
+                    <i class="fas fa-circle-info"></i>
+                    All displayed prices are editable sample INR (₹) rates. No online card payment is simulated here — review your order and submit a counter pickup or dine-in request slip.
+                </div>
+                <div class="checkout-items-list" id="checkout-items-list"></div>
+                <div class="checkout-totals">
+                    <div class="checkout-total-row"><span>Subtotal</span><span id="checkout-subtotal">₹0</span></div>
+                    <div class="checkout-total-row"><span>GST &amp; Service Charge (10%)</span><span id="checkout-tax">₹0</span></div>
+                    <div class="checkout-total-row grand"><span>Estimated Total</span><span id="checkout-total">₹0</span></div>
+                </div>
+                <form id="checkout-form">
+                    <div class="form-group">
+                        <label for="chk-name">Guest Name</label>
+                        <input type="text" id="chk-name" placeholder="Your full name" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="chk-phone">Phone Number</label>
+                            <input type="tel" id="chk-phone" placeholder="+91 98765 43210" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="chk-mode">Order Type</label>
+                            <select id="chk-mode">
+                                <option value="Dine-In">Dine-In at BOSS CAFÉ</option>
+                                <option value="Couple Corner">Couple Corner Table</option>
+                                <option value="Takeaway">Counter Takeaway</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="chk-notes">Preparation Notes (Optional)</label>
+                        <input type="text" id="chk-notes" placeholder="Less sugar, extra chocolate drizzle, table number...">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Create Order Request Slip</button>
+                </form>
+                <div id="checkout-slip-result" hidden></div>
+            </div>
+        </div>
+
+        <!-- FAVORITES MODAL -->
+        <div class="boss-modal-overlay" id="favorites-modal" role="dialog" aria-modal="true" aria-labelledby="favorites-modal-title">
+            <div class="boss-modal-card">
+                <div class="boss-modal-head">
+                    <h3 id="favorites-modal-title">Saved Cravings</h3>
+                    <button type="button" class="boss-modal-close" id="fav-close-btn" aria-label="Close Favorites">&times;</button>
+                </div>
+                <div id="favorites-list"></div>
+            </div>
+        </div>
+
+        <!-- CAFE INFO / POLICY MODAL -->
+        <div class="boss-modal-overlay" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+            <div class="boss-modal-card">
+                <div class="boss-modal-head">
+                    <h3 id="info-modal-title">BOSS CAFÉ</h3>
+                    <button type="button" class="boss-modal-close" id="info-close-btn" aria-label="Close Info">&times;</button>
+                </div>
+                <p id="info-modal-body" style="color:#e4d6c5;line-height:1.7;"></p>
+            </div>
+        </div>
+
     </div>
 
-    <!-- Script assets -->
+    <!-- Scripts -->
+    <script src="js/collections-data.js"></script>
+    <script type="module" src="js/scene-vasari-shelf.js"></script>
     <script src="js/script.js"></script>
+    <script src="js/experience-controller.js"></script>
+    <script>
+      // Wire extra interactive shortcuts between classic cafe sections & 3D experience
+      document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('nav-brand-home')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          window.BossExperience?.goToFloatingFood();
+        });
+        document.getElementById('nav-3d-cravings')?.addEventListener('click', (e) => {
+          e.preventDefault();
+          window.BossExperience?.goToFloatingFood();
+        });
+        document.getElementById('hero-open-3d-btn')?.addEventListener('click', () => {
+          window.BossExperience?.goToFloatingFood();
+        });
+        document.getElementById('replay-coffee-nav')?.addEventListener('click', () => {
+          window.BossExperience?.startCoffeeIntro();
+        });
+        document.querySelectorAll('[data-launch-category]').forEach((el) => {
+          el.addEventListener('click', (e) => {
+            e.preventDefault();
+            const cat = el.getAttribute('data-launch-category');
+            window.BossExperience?.launchFoodAnimation(cat);
+          });
+        });
+      });
+    </script>
 </body>
 </html>
