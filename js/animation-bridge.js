@@ -159,9 +159,9 @@
       const label = ratio < 0.35 ? 'Pouring coffee spiral...' : ratio < 0.8 ? 'Diving into the crema...' : 'Opening 3D Cravings...';
       emitProgress(pct, label);
 
-      if (ratio >= 0.96) {
+      if (ratio >= 0.985) {
         if (!dwellStart) dwellStart = performance.now();
-        if (performance.now() - dwellStart > 450) {
+        if (performance.now() - dwellStart > 1550) {
           emitComplete('spiral_complete');
         }
       } else {
@@ -182,13 +182,18 @@
         const startAuto = () => {
           const splash = document.getElementById('splash');
           if (splash) {
-            autoPlayTimer = setTimeout(startAuto, 200);
+            autoPlayTimer = setTimeout(startAuto, 220);
             return;
           }
-          const targetY = refreshMaxScrollY();
-          animateScrollTo(targetY, 7200, () => {
-            emitComplete('spiral_auto_complete');
-          });
+          // Let the post-splash stream entrance & WebGL ring settle before scrolling
+          autoPlayTimer = setTimeout(() => {
+            if (!completed) {
+              const targetY = refreshMaxScrollY();
+              animateScrollTo(targetY, 6500, () => {
+                // Dwell handled by monitor (1550ms) so the 1.53s landing spin finishes cleanly
+              });
+            }
+          }, 550);
         };
         startAuto();
       }

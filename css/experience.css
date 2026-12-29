@@ -200,17 +200,15 @@ body.cinema-locked #app-content * {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at 50% 50%, #3b231a 0%, #1c110c 46%, #0f0806 100%);
+  background: radial-gradient(circle at 50% 50%, rgba(59, 35, 26, 0.98) 0%, rgba(28, 17, 12, 0.99) 55%, #140c09 100%);
   opacity: 0;
-  transform: scale(1.06);
-  will-change: opacity, transform;
-  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.46s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .oat-ember-transition.active {
   pointer-events: auto;
   opacity: 1;
-  transform: scale(1);
 }
 
 .oat-ember-transition.exiting {

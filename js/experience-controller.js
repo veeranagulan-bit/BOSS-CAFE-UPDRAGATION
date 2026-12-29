@@ -176,18 +176,19 @@
     isTransitioning = true;
 
     const reveal = () => {
-      teardownAnimation();
-      cinemaOverlay.classList.remove('active');
-      cinemaOverlay.setAttribute('aria-hidden', 'true');
-      document.body.classList.remove('cinema-locked');
-
       collectionSection.hidden = true;
       cravingsSection.hidden = false;
       state = 'floating-food';
 
+      // Build & size the 3D book shelf before fading out the overlay so there is zero frame hitch
       initFloating3DScene();
       food3DStage?.resize();
       food3DStage?.start();
+
+      teardownAnimation();
+      cinemaOverlay.classList.remove('active');
+      cinemaOverlay.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('cinema-locked');
 
       window.scrollTo({ top: 0, behavior: 'instant' });
     };
@@ -197,7 +198,7 @@
         'EXPLORE YOUR CRAVINGS',
         'Every flavour has its own story.',
         reveal,
-        1050
+        820
       );
     } else {
       reveal();
