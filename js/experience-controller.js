@@ -445,6 +445,17 @@
       } else if (COLLECTIONS[data.key]) {
         showCollection(data.key);
       }
+    } else if (data.type === 'BOSS_OPEN_CONTACT') {
+      teardownAnimation();
+      cinemaOverlay.classList.remove('active');
+      cinemaOverlay.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('cinema-locked');
+      food3DStage?.pause();
+      state = 'floating-food';
+      const contactEl = document.getElementById('contact');
+      if (contactEl) {
+        contactEl.scrollIntoView({ behavior: 'smooth' });
+      }
     }
   });
 

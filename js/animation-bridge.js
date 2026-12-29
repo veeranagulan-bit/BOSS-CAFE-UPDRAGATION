@@ -94,7 +94,15 @@
   };
 
   // Prevent dead relative links (#, /) inside original HTML files from breaking the iframe
+  // and connect template chat buttons (.chat / #chat) to BOSS CAFE Contact section
   document.addEventListener('click', (e) => {
+    const chatBtn = e.target.closest('.chat, #chat');
+    if (chatBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      post('BOSS_OPEN_CONTACT');
+      return;
+    }
     const link = e.target.closest('a');
     if (link) {
       const href = link.getAttribute('href') || '';
@@ -104,7 +112,7 @@
     }
   }, true);
 
-  // Smoothly scroll window from current Y to target Y over durationMs without smooth-CSS fighting
+  // Smoothly scroll window from current Y to target Y over durationMs without stalling at start/end
   const animateScrollTo = (targetY, durationMs, onDone) => {
     stopAutoPlay();
     autoPlayActive = true;
@@ -114,7 +122,8 @@
     const step = (now) => {
       if (!autoPlayActive) return;
       const k = Math.min(1, (now - t0) / durationMs);
-      const ease = -(Math.cos(Math.PI * k) - 1) / 2;
+      const easeInOut = -(Math.cos(Math.PI * k) - 1) / 2;
+      const ease = 0.78 * k + 0.22 * easeInOut;
       window.scrollTo({ top: startY + dist * ease, behavior: 'instant' });
       if (k < 1) {
         autoPlayRaf = requestAnimationFrame(step);
@@ -152,7 +161,7 @@
 
       if (ratio >= 0.96) {
         if (!dwellStart) dwellStart = performance.now();
-        if (performance.now() - dwellStart > 700) {
+        if (performance.now() - dwellStart > 450) {
           emitComplete('spiral_complete');
         }
       } else {
@@ -177,7 +186,7 @@
             return;
           }
           const targetY = refreshMaxScrollY();
-          animateScrollTo(targetY, 9000, () => {
+          animateScrollTo(targetY, 7200, () => {
             emitComplete('spiral_auto_complete');
           });
         };
@@ -192,7 +201,7 @@
       emitProgress(ratio * 100, label);
       if (ratio >= 0.975) {
         if (!dwellStart) dwellStart = performance.now();
-        if (performance.now() - dwellStart > 1500) {
+        if (performance.now() - dwellStart > 700) {
           emitComplete('scroll_complete');
         }
       } else {
@@ -209,13 +218,13 @@
       if (cta.matches('#s4 .cta, #s4 .badge') && ratio >= 0.88) {
         emitComplete('cta_click');
       } else {
-        animateScrollTo(maxS, 5500);
+        animateScrollTo(maxS, 4500);
       }
     });
 
     window.addEventListener('message', (e) => {
       if (e.data && e.data.type === 'BOSS_AUTOPLAY') {
-        animateScrollTo(maxScrollY(), 13500);
+        animateScrollTo(maxScrollY(), 9200);
       }
     });
   } else if (key === 'chocolate') {
@@ -237,7 +246,7 @@
 
         if (st.state >= 5 && st.P[4] >= 0.985) {
           if (!dwellStart) dwellStart = performance.now();
-          if (performance.now() - dwellStart > 1600) {
+          if (performance.now() - dwellStart > 800) {
             emitComplete('state_complete');
           }
         } else {
@@ -272,18 +281,18 @@
           if (!autoPlayActive || completed) return;
           const st = typeof window.__state === 'function' ? window.__state() : null;
           if (!st || !st.introDone) {
-            autoPlayTimer = setTimeout(runChocAuto, 250);
+            autoPlayTimer = setTimeout(runChocAuto, 200);
             return;
           }
           if (st.state === 3 && st.sc < st.MAXA - 4 && window.__lenis) {
-            window.__lenis.scrollTo(st.MAXA, { duration: 5.5 });
-            autoPlayTimer = setTimeout(runChocAuto, 6000);
+            window.__lenis.scrollTo(st.MAXA, { duration: 3.6 });
+            autoPlayTimer = setTimeout(runChocAuto, 3800);
           } else if (st.state === 3 && typeof window.__stepFn === 'function') {
             window.__stepFn(1);
-            autoPlayTimer = setTimeout(runChocAuto, 3400);
+            autoPlayTimer = setTimeout(runChocAuto, 2200);
           } else if (st.state === 4 && typeof window.__stepFn === 'function') {
             window.__stepFn(1);
-            autoPlayTimer = setTimeout(runChocAuto, 1000);
+            autoPlayTimer = setTimeout(runChocAuto, 900);
           }
         };
         runChocAuto();
@@ -299,7 +308,7 @@
       emitProgress(ratio * 100, label);
       if (ratio >= 0.975 && ready) {
         if (!dwellStart) dwellStart = performance.now();
-        if (performance.now() - dwellStart > 1600) {
+        if (performance.now() - dwellStart > 700) {
           emitComplete('scroll_complete');
         }
       } else {
@@ -314,13 +323,13 @@
       if (pill.closest('.cta') && document.getElementById('cta')?.classList.contains('on')) {
         emitComplete('cta_click');
       } else {
-        animateScrollTo(maxScrollY(), 5500);
+        animateScrollTo(maxScrollY(), 4500);
       }
     });
 
     window.addEventListener('message', (e) => {
       if (e.data && e.data.type === 'BOSS_AUTOPLAY') {
-        animateScrollTo(maxScrollY(), 13500);
+        animateScrollTo(maxScrollY(), 9500);
       }
     });
   } else if (key === 'brownie') {
@@ -331,7 +340,7 @@
       emitProgress(ratio * 100, label);
       if (ratio >= 0.975) {
         if (!dwellStart) dwellStart = performance.now();
-        if (performance.now() - dwellStart > 1600) {
+        if (performance.now() - dwellStart > 700) {
           emitComplete('scroll_complete');
         }
       } else {
@@ -340,21 +349,21 @@
     });
 
     document.addEventListener('click', (e) => {
-      const btn = e.target.closest('.s4 .build, .s4 .menu2, .s1 .pill');
+      const btn = e.target.closest('.s4 .build, .s4 .menu2, .tag.build, .tag.menu2, .s1 .pill');
       if (!btn) return;
       e.preventDefault();
       const maxS = maxScrollY();
       const ratio = maxS > 0 ? (window.scrollY || 0) / maxS : 0;
-      if (btn.closest('.s4') && ratio >= 0.85) {
+      if ((btn.closest('.s4') || btn.matches('.tag.build, .tag.menu2')) && ratio >= 0.65) {
         emitComplete('cta_click');
       } else {
-        animateScrollTo(maxS, 5500);
+        animateScrollTo(maxS, 4500);
       }
     });
 
     window.addEventListener('message', (e) => {
       if (e.data && e.data.type === 'BOSS_AUTOPLAY') {
-        animateScrollTo(maxScrollY(), 13500);
+        animateScrollTo(maxScrollY(), 9500);
       }
     });
   } else if (key === 'pasta') {
@@ -373,7 +382,7 @@
 
       if (ratio >= 0.96) {
         if (!dwellStart) dwellStart = performance.now();
-        if (performance.now() - dwellStart > 1600) {
+        if (performance.now() - dwellStart > 700) {
           emitComplete('scroll_complete');
         }
       } else {
@@ -397,7 +406,7 @@
 
     window.addEventListener('message', (e) => {
       if (e.data && e.data.type === 'BOSS_AUTOPLAY') {
-        animateScrollTo(maxScrollY(), 14500);
+        animateScrollTo(maxScrollY(), 10500);
       }
     });
   } else if (key === 'burger') {
@@ -413,7 +422,7 @@
         emitProgress(pct, label);
         if (st.s >= 0.96) {
           if (!dwellStart) dwellStart = performance.now();
-          if (performance.now() - dwellStart > 1600) {
+          if (performance.now() - dwellStart > 700) {
             emitComplete('scroll_complete');
           }
         } else {
@@ -443,11 +452,11 @@
           if (!autoPlayActive || completed) return;
           const st = typeof window.__state === 'function' ? window.__state() : null;
           if (!st || !st.introDone) {
-            autoPlayTimer = setTimeout(runBurgerAuto, 300);
+            autoPlayTimer = setTimeout(runBurgerAuto, 250);
             return;
           }
           if (window.__lenis) {
-            window.__lenis.scrollTo(maxScrollY(), { duration: 11.5 });
+            window.__lenis.scrollTo(maxScrollY(), { duration: 8.0 });
           }
         };
         runBurgerAuto();
@@ -468,7 +477,7 @@
 
       if (tabs.length > 0 && visited.size >= tabs.length) {
         if (!dwellStart) dwellStart = performance.now();
-        if (performance.now() - dwellStart > 2000) {
+        if (performance.now() - dwellStart > 900) {
           emitComplete('slider_complete');
         }
       } else {
@@ -493,7 +502,7 @@
           const nextBtn = document.getElementById('next');
           if (nextBtn) nextBtn.click();
           if (visited.size < (document.querySelectorAll('#tabs button').length || total)) {
-            autoPlayTimer = setTimeout(advanceNext, 2200);
+            autoPlayTimer = setTimeout(advanceNext, 1800);
           }
         };
         advanceNext();

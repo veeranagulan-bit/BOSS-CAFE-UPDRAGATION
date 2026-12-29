@@ -350,11 +350,19 @@ ul {
 }
 
 .navbar-header.scrolled {
-    background-color: rgba(30, 19, 18, 0.95);
-    backdrop-filter: blur(10px);
     padding: 14px 0;
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.25);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.navbar-header.scrolled::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: rgba(20, 12, 9, 0.96);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: -1;
 }
 
 .nav-container {
@@ -368,17 +376,23 @@ ul {
 
 /* Logo Design */
 .brand-logo {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 8px;
     font-family: var(--font-heading);
     font-weight: 800;
     font-size: 1.6rem;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .logo-boss {
+    display: inline-flex;
+    align-items: center;
     font-weight: 900;
     letter-spacing: 1px;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .logo-b { color: var(--color-cream); }
@@ -2748,20 +2762,52 @@ input:focus, select:focus {
     .hamburger-menu {
         display: flex;
     }
+
+    .nav-container {
+        padding: 0 14px;
+    }
+
+    .navbar-header {
+        padding: 12px 0;
+    }
+
+    .brand-logo {
+        font-size: 1.15rem;
+        gap: 5px;
+    }
+
+    .logo-cup-svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .logo-cafe {
+        font-size: 0.95rem;
+    }
+
+    .nav-controls {
+        gap: 10px;
+    }
+
+    .nav-cart-label {
+        display: none;
+    }
     
     /* Responsive slide-out Navbar Links */
     .nav-links-wrapper {
         position: fixed;
         top: 0;
         left: -100%;
-        width: 280px;
-        height: 100%;
-        background-color: var(--color-espresso);
-        box-shadow: 10px 0 30px rgba(0,0,0,0.15);
-        z-index: 999;
-        padding: 100px 30px 40px;
+        width: min(290px, 82vw);
+        height: 100dvh;
+        min-height: 100vh;
+        background-color: #140C09;
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.65);
+        z-index: 1005;
+        padding: 96px 28px 40px;
         transition: var(--transition-smooth);
         border-right: 2px solid var(--color-orange);
+        overflow-y: auto;
     }
     
     .nav-links-wrapper.active {
